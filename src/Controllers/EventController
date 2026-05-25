@@ -1,0 +1,48 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+use App\Support\Response;
+
+class EventController
+{
+    public function index(): void
+    {
+        $events = $this->getEvents();
+        Response::view('events/index', [
+            'title' => 'Event List',
+            'events' => $events,
+            'created' => ($_GET['created'] ?? '') === '1'
+        ]);
+    }
+
+    public function create(): void
+    {
+        Response::view('events/create', [
+            'title' => 'Create Event',
+            'error' => null
+        ]);
+    }
+
+    public function store(): void
+    {
+        $title = trim($_POST['title'] ?? '');
+        $location = trim($_POST['location'] ?? '');
+        $tickets_total = (int)($_POST['tickets_total'] ?? 0);
+        $tickets_available = (int)($_POST['tickets_available'] ?? 0);
+
+        if ($title === '' || $location === '' || $tickets_total <= 0 || $tickets_available < 0) {
+            Response::view('events/create', [
+                'title' => 'Create Event',
+                'error' => 'Please enter event title, location, total tickets and available tickets correctly.'
+            ], 422);
+        }
+
+        Response::redirect('/events?created=1');
+    }
+
+    private function getEvents(): array
+    {
+        return require dirname(__DIR__) . '/Data/events.php';
+    }
+}

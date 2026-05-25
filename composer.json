@@ -1,0 +1,9 @@
+{
+    "name": "student/php-mini-event-router",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
